@@ -2,8 +2,8 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-
 import { Clock, MessageCircle, Search, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { BAKERY_INFO } from '../data/bakeryData';
-import { formatBRL, WHATSAPP_NUMBER } from '../utils/format';
+import { useSiteContent } from '../context/SiteContentContext';
+import { formatBRL } from '../utils/format';
 
 interface HeaderProps {
   onQuickSearch: () => void;
@@ -19,9 +19,19 @@ const NAV_LINKS = [
 
 export function Header({ onQuickSearch }: HeaderProps) {
   const { totalItemsCount, subtotal, setIsCartOpen } = useCart();
+  const { content } = useSiteContent();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
+
+  const visibleNavLinks = NAV_LINKS.filter((link) => {
+    if (link.id === 'cardapio') return content.visibility.menu;
+    if (link.id === 'fornadas') return content.visibility.bakeSchedule;
+    if (link.id === 'historia') return content.visibility.story;
+    if (link.id === 'encomendas') return content.visibility.catering;
+    if (link.id === 'localizacao') return content.visibility.location;
+    return true;
+  });
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, 'change', (latest) => {
@@ -97,8 +107,8 @@ export function Header({ onQuickSearch }: HeaderProps) {
             className="flex flex-col leading-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C26D32] rounded-lg py-1"
             aria-label="ELIAS Padaria Artesanal - voltar ao início"
           >
-            <span className="font-display text-2xl sm:text-[26px] font-semibold tracking-[0.16em] text-[#1B1410] group-hover:text-[#C26D32] transition-colors">
-              ELIAS
+            <span className="font-display text-2xl sm:text-[26px] font-semibold tracking-[0.16em] text-[#1B1410] group-hover:text-accent-primary transition-colors">
+              {content.location.brandName}
             </span>
             <span className="text-[9.5px] font-medium tracking-[0.26em] uppercase text-[#66584F] mt-0.5">
               Padaria Artesanal
@@ -110,7 +120,7 @@ export function Header({ onQuickSearch }: HeaderProps) {
             aria-label="Navegação principal"
             className="hidden lg:flex items-center gap-1"
           >
-            {NAV_LINKS.map((link) => {
+            {visibleNavLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <a
@@ -163,7 +173,7 @@ export function Header({ onQuickSearch }: HeaderProps) {
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.5, opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 450, damping: 22 }}
-                      className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C26D32] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center tabular-nums"
+                      className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent-primary text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center tabular-nums"
                     >
                       {totalItemsCount}
                     </motion.span>
@@ -178,7 +188,7 @@ export function Header({ onQuickSearch }: HeaderProps) {
             <button
               type="button"
               onClick={handleOrderNowClick}
-              className="hidden md:inline-flex items-center justify-center h-11 px-5 rounded-full bg-[#C26D32] hover:bg-[#A45622] text-[#FFFFFF] text-sm font-semibold whitespace-nowrap shadow-[0_8px_20px_-6px_rgba(194,109,50,0.45)] transition-all active:scale-[0.98] cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center h-11 px-5 rounded-full bg-accent-primary hover:bg-accent-hover text-[#FFFFFF] text-sm font-semibold whitespace-nowrap shadow-[0_8px_20px_-6px_rgba(194,109,50,0.45)] transition-all active:scale-[0.98] cursor-pointer"
             >
               Pedir Agora
             </button>
@@ -255,7 +265,7 @@ export function Header({ onQuickSearch }: HeaderProps) {
                 </div>
 
                 <nav className="mt-6 flex flex-col gap-1.5" aria-label="Navegação mobile">
-                  {NAV_LINKS.map((link, idx) => (
+                  {visibleNavLinks.map((link, idx) => (
                     <motion.a
                       key={link.id}
                       href={`#${link.id}`}
@@ -283,7 +293,7 @@ export function Header({ onQuickSearch }: HeaderProps) {
                     <span>Horário de Funcionamento</span>
                   </div>
                   <div className="space-y-1 text-xs text-[#66584F] tabular-nums">
-                    {BAKERY_INFO.hours.map((h) => (
+                    {content.location.hours.map((h) => (
                       <div key={h.days} className="flex justify-between gap-2">
                         <span>{h.days}</span>
                         <span className="font-medium text-[#1B1410]">{h.time}</span>
@@ -293,8 +303,8 @@ export function Header({ onQuickSearch }: HeaderProps) {
                 </div>
 
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    'Olá, Padaria ELIAS! Gostaria de falar com a equipe.'
+                  href={`https://wa.me/${content.commerce.whatsappNumber}?text=${encodeURIComponent(
+                    `Olá, Padaria ${content.location.brandName}! Gostaria de falar com a equipe.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

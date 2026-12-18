@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, Check, Repeat } from 'lucide-react';
 import { useState } from 'react';
-import { CLUB_PLANS } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 import { buildWhatsAppClubUrl, formatBRL } from '../utils/format';
 
 const DELIVERY_DAYS = ['Terça-feira', 'Quinta-feira', 'Sábado'];
 
 export function BreadClub() {
+  const { content } = useSiteContent();
   const [preferredDay, setPreferredDay] = useState<string>('Sábado');
 
   return (
@@ -82,7 +83,7 @@ export function BreadClub() {
 
             {/* Two Subscription Plans */}
             <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {CLUB_PLANS.map((plan, idx) => (
+              {content.clubPlans.map((plan, idx) => (
                 <motion.article
                   key={plan.id}
                   initial={{ opacity: 0, y: 18 }}
@@ -144,13 +145,14 @@ export function BreadClub() {
                       href={buildWhatsAppClubUrl(
                         plan.name,
                         plan.priceWeekly,
-                        preferredDay
+                        preferredDay,
+                        content.commerce.whatsappNumber
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`group w-full min-h-[50px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
                         plan.highlight
-                          ? 'bg-[#C26D32] hover:bg-[#A45622] text-[#FFFFFF] shadow-[0_12px_24px_-8px_rgba(194,109,50,0.48)]'
+                          ? 'bg-accent-primary hover:bg-accent-hover text-[#FFFFFF] shadow-[0_12px_24px_-8px_rgba(194,109,50,0.48)]'
                           : 'bg-[#1B1410] hover:bg-[#32261F] text-[#FAF6F0]'
                       }`}
                     >

@@ -2,15 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, Check, Clock, Flame, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { BAKE_SCHEDULE, PRODUCTS } from '../data/bakeryData';
-import type { BakeSlot, BakeSlotState } from '../types/bakery';
+import { useSiteContent } from '../context/SiteContentContext';
+import type { ManagedBakeSlot } from '../types/admin';
+import type { BakeSlotState } from '../types/bakery';
 import { computeLiveOvenSummary, formatBRL, padTwo } from '../utils/format';
 
 export function BakeSchedule() {
   const { addItem, setFulfillment, setPickupTime, setIsCartOpen, pushToast } =
     useCart();
+  const { content } = useSiteContent();
   const [now, setNow] = useState<Date>(() => new Date());
-  const [selectedSlot, setSelectedSlot] = useState<BakeSlot | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<ManagedBakeSlot | null>(null);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(new Date()), 15000);
@@ -18,18 +20,23 @@ export function BakeSchedule() {
   }, []);
 
   const ovenSummary = useMemo(
-    () => computeLiveOvenSummary(BAKE_SCHEDULE, now),
-    [now]
+    () => computeLiveOvenSummary(content.bakeSchedule, now),
+    [content.bakeSchedule, now]
   );
 
   const currentTimeStr = `${padTwo(now.getHours())}:${padTwo(now.getMinutes())}`;
 
-  const getBadgeProps = (state: BakeSlotState) => {
+  const getBadgeProps = (state: BakeSlotState | 'sold-out') => {
     switch (state) {
       case 'baking-now':
         return {
           label: 'Saindo agora',
           className: 'bg-[#D9822B] text-[#1B1410] font-semibold',
+        };
+      case 'sold-out':
+        return {
+          label: 'Fornada esgotada',
+          className: 'bg-[#1B1410]/10 text-[#66584F] font-semibold',
         };
       case 'next-up':
         return {
@@ -52,18 +59,18 @@ export function BakeSchedule() {
   const slotProducts = useMemo(() => {
     if (!selectedSlot) return [];
     return selectedSlot.productIds
-      .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p));
-  }, [selectedSlot]);
+      .map((id) => content.products.find((p) => p.id === id && p.active))
+      .filter((p): p is (typeof content.products)[number] => Boolean(p));
+  }, [selectedSlot, content.products]);
 
-  const handleReserveFromSlot = (slot: BakeSlot) => {
+  const handleReserveFromSlot = (slot: ManagedBakeSlot) => {
     setFulfillment('retirada');
     setPickupTime(`Fornada das ${slot.timeLabel}`);
     setSelectedSlot(slot);
   };
 
   const handleAddBatchItem = (productId: string) => {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = content.products.find((p) => p.id === productId);
     if (!product || !selectedSlot) return;
     addItem(product, {
       quantity: 1,
@@ -125,8 +132,14 @@ export function BakeSchedule() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {BAKE_SCHEDULE.map((slot, index) => {
-              const state = ovenSummary.slotStates[slot.id] ?? 'scheduled';
+            {content.bakeSchedule.map((slot, index) => {
+              const autoState = ovenSummary.slotStates[slot.id] ?? 'scheduled';
+              const state: BakeSlotState | 'sold-out' =
+                slot.manualStatus === 'baking-now'
+                  ? 'baking-now'
+                  : slot.manualStatus === 'sold-out'
+                  ? 'sold-out'
+                  : autoState;
               const badge = getBadgeProps(state);
               const isHighlighted = state === 'baking-now' || state === 'next-up';
 

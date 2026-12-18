@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { ArrowUp, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
-import { WHATSAPP_NUMBER } from '../utils/format';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function FloatingActions() {
+  const { content } = useSiteContent();
   const [showTop, setShowTop] = useState(false);
   const { scrollY } = useScroll();
 
@@ -37,8 +38,8 @@ export function FloatingActions() {
       </AnimatePresence>
 
       <a
-        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-          'Olá, Padaria ELIAS! Gostaria de fazer um pedido ou tirar uma dúvida.'
+        href={`https://wa.me/${content.commerce.whatsappNumber}?text=${encodeURIComponent(
+          `Olá, Padaria ${content.location.brandName}! Gostaria de fazer um pedido ou tirar uma dúvida.`
         )}`}
         target="_blank"
         rel="noopener noreferrer"

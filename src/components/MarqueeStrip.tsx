@@ -1,8 +1,10 @@
 import { Wheat } from 'lucide-react';
-import { MARQUEE_ITEMS } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function MarqueeStrip() {
-  const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+  const { content } = useSiteContent();
+  if (content.marqueeItems.length === 0) return null;
+  const repeated = [...content.marqueeItems, ...content.marqueeItems];
 
   return (
     <section
@@ -25,7 +27,7 @@ export function MarqueeStrip() {
                   {label}
                 </span>
                 <Wheat
-                  className="w-3.5 h-3.5 text-[#C26D32] shrink-0"
+                  className="w-3.5 h-3.5 text-accent-primary shrink-0"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />

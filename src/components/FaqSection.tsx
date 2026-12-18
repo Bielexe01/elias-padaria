@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
-import { FAQ_ITEMS } from '../data/bakeryData';
-import { WHATSAPP_NUMBER } from '../utils/format';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const { content } = useSiteContent();
+  const [openId, setOpenId] = useState<string | null>(
+    content.faqItems[0]?.id ?? null
+  );
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -41,8 +43,8 @@ export function FaqSection() {
                 os dias durante o expediente.
               </p>
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  'Olá, Padaria ELIAS! Tenho uma dúvida sobre os produtos.'
+                href={`https://wa.me/${content.commerce.whatsappNumber}?text=${encodeURIComponent(
+                  `Olá, Padaria ${content.location.brandName}! Tenho uma dúvida sobre os produtos.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -56,7 +58,7 @@ export function FaqSection() {
 
           {/* Right Animated Accordion */}
           <div className="lg:col-span-8 space-y-3">
-            {FAQ_ITEMS.map((item) => {
+            {content.faqItems.map((item) => {
               const isOpen = openId === item.id;
               const panelId = `panel-${item.id}`;
               const triggerId = `trigger-${item.id}`;

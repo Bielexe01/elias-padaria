@@ -1,12 +1,9 @@
 import { motion } from 'framer-motion';
-
-const STORY_METRICS = [
-  { value: '+15 anos', label: 'de receita e levain vivo' },
-  { value: '48h', label: 'de maturação a frio' },
-  { value: '0%', label: 'de aditivos químicos' },
-];
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function StorySection() {
+  const { content } = useSiteContent();
+  const { story } = content;
   return (
     <section
       id="historia"
@@ -70,51 +67,39 @@ export function StorySection() {
             className="lg:col-span-6 space-y-6"
           >
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C26D32]">
-                Nossa História
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-primary">
+                {story.eyebrow}
               </p>
               <h2
                 id="historia-heading"
                 className="mt-2.5 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-[#1B1410] leading-[1.15] tracking-tight"
               >
-                Um fermento vivo e o ritual de{' '}
-                <em className="italic font-medium text-[#C26D32]">reunir</em> em
-                torno da mesa.
+                {story.headlineBefore}{' '}
+                <em className="italic font-medium text-accent-primary">
+                  {story.headlineItalic}
+                </em>{' '}
+                {story.headlineAfter}
               </h2>
             </div>
 
             <div className="space-y-4 text-base text-[#66584F] leading-relaxed">
-              <p>
-                A Padaria ELIAS começou em uma cozinha pequena de bairro com um
-                pote de vidro, farinha moída em pedra e a obstinação de Elias
-                Mendes em resgatar o sabor do pão feito sem pressa. Muito antes
-                da porta abrir às seis e meia, o silêncio da madrugada já é
-                preenchido pelo vapor do lastro e pelo aroma de crosta
-                caramelizando.
-              </p>
-              <p>
-                Hoje, a mesma cultura de fermento natural alimentada todos os
-                dias segue dando alma a cada fornada. Acreditamos que um bom pão
-                não é apenas alimento: é o convite para desacelerar, passar um
-                café fresco e dividir o momento com quem importa.
-              </p>
+              <p>{story.paragraph1}</p>
+              <p>{story.paragraph2}</p>
             </div>
 
             {/* Highlighted Editorial Pull Quote */}
-            <blockquote className="border-l-[3px] border-[#C26D32] pl-5 py-1.5 my-2">
+            <blockquote className="border-l-[3px] border-accent-primary pl-5 py-1.5 my-2">
               <p className="font-display italic text-xl sm:text-2xl text-[#1B1410] leading-snug">
-                &ldquo;Não existe ingrediente mais raro na panificação moderna do
-                que a paciência. Quando você respeita o tempo da massa, ela
-                retribui em perfume e leveza.&rdquo;
+                &ldquo;{story.quote}&rdquo;
               </p>
               <cite className="block not-italic mt-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#66584F]">
-                Elias Mendes, padeiro e fundador
+                {story.quoteAuthor}
               </cite>
             </blockquote>
 
             {/* Three Large Tabular Metrics */}
             <div className="pt-6 border-t border-[#E8DFD3] grid grid-cols-3 gap-4 sm:gap-6">
-              {STORY_METRICS.map((metric) => (
+              {story.metrics.map((metric) => (
                 <div key={metric.label}>
                   <p className="font-display text-3xl sm:text-4xl font-semibold text-[#1B1410] tabular-nums leading-none">
                     {metric.value}

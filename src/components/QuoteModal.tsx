@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { buildWhatsAppQuoteUrl } from '../utils/format';
 
 interface QuoteModalProps {
@@ -19,6 +20,7 @@ const EVENT_TYPES = [
 
 export function QuoteModal({ open, initialEventType, onClose }: QuoteModalProps) {
   const { pushToast } = useCart();
+  const { content, recordQuote } = useSiteContent();
 
   const [name, setName] = useState('');
   const [eventType, setEventType] = useState(initialEventType || EVENT_TYPES[0]);
@@ -67,12 +69,21 @@ export function QuoteModal({ open, initialEventType, onClose }: QuoteModalProps)
       return;
     }
 
+    recordQuote({
+      name: name.trim(),
+      eventType,
+      eventDate: date,
+      guests: Number(guests) || 1,
+      notes: notes.trim(),
+    });
+
     const url = buildWhatsAppQuoteUrl({
       name,
       eventType,
       date,
       guests,
       notes,
+      whatsappNumber: content.commerce.whatsappNumber,
     });
 
     window.open(url, '_blank', 'noopener,noreferrer');

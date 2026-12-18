@@ -16,14 +16,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { PICKUP_TIME_OPTIONS, PRODUCTS } from '../data/bakeryData';
-import {
-  buildWhatsAppOrderUrl,
-  DELIVERY_FEE,
-  formatBRL,
-  FREE_DELIVERY_THRESHOLD,
-  VALID_COUPON_CODE,
-} from '../utils/format';
+import { useSiteContent } from '../context/SiteContentContext';
+import { buildWhatsAppOrderUrl, formatBRL } from '../utils/format';
 
 export function CartDrawer() {
   const {
@@ -52,12 +46,28 @@ export function CartDrawer() {
     pushToast,
   } = useCart();
 
+  const { content, recordOrder } = useSiteContent();
+  const {
+    couponCode,
+    couponDiscountPercent,
+    freeDeliveryThreshold,
+    deliveryFee: configuredDeliveryFee,
+    whatsappNumber,
+  } = content.commerce;
+
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{
     type: 'error' | 'success';
     text: string;
   } | null>(null);
   const [addressError, setAddressError] = useState('');
+
+  const pickupOptions = useMemo(() => {
+    const slotLabels = content.bakeSchedule.map(
+      (s) => `Fornada das ${s.timeLabel}`
+    );
+    return ['O quanto antes (20 min)', ...slotLabels, 'Retirar às 18:30'];
+  }, [content.bakeSchedule]);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -75,10 +85,10 @@ export function CartDrawer() {
 
   const quickSuggestions = useMemo(
     () =>
-      PRODUCTS.filter(
-        (p) => p.id === 'sourdough-classico' || p.id === 'croissant-manteiga'
-      ),
-    []
+      content.products
+        .filter((p) => p.active && p.tags.includes('Mais Vendido'))
+        .slice(0, 2),
+    [content.products]
   );
 
   const handleCouponSubmit = (e: React.FormEvent) => {
@@ -102,12 +112,36 @@ export function CartDrawer() {
     }
 
     setAddressError('');
+    recordOrder({
+      customerName: 'Cliente Online (Site)',
+      customerPhone: '',
+      fulfillment,
+      addressOrPickup:
+        fulfillment === 'entrega' ? deliveryAddress.trim() : pickupTime,
+      items: items.map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        quantity: item.quantity,
+        unitPrice: item.price,
+        prepOption: item.prepOption,
+        notes: item.notes,
+      })),
+      couponCode: couponApplied ? couponCode : null,
+      subtotal,
+      discount,
+      deliveryFee,
+      total,
+    });
+
     const url = buildWhatsAppOrderUrl({
       items,
       fulfillment,
       address: deliveryAddress,
       pickupTime,
       couponApplied,
+      couponCode,
+      couponDiscountPercent,
+      whatsappNumber,
       subtotal,
       discount,
       deliveryFee,
@@ -380,10 +414,10 @@ export function CartDrawer() {
                           <span className="text-xs font-semibold">Entrega</span>
                         </div>
                         <p className="mt-1 text-[11px] text-[#66584F] tabular-nums">
-                          {subtotal >= FREE_DELIVERY_THRESHOLD
+                          {subtotal >= freeDeliveryThreshold
                             ? 'Grátis neste pedido'
-                            : `${formatBRL(DELIVERY_FEE)} (Grátis +${formatBRL(
-                                FREE_DELIVERY_THRESHOLD
+                            : `${formatBRL(configuredDeliveryFee)} (Grátis +${formatBRL(
+                                freeDeliveryThreshold
                               )})`}
                         </p>
                       </button>
@@ -435,7 +469,7 @@ export function CartDrawer() {
                           onChange={(e) => setPickupTime(e.target.value)}
                           className="w-full h-11 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8DFD3] text-sm text-[#1B1410] focus:outline-none focus:border-[#C26D32] focus:ring-2 focus:ring-[#C26D32]/20"
                         >
-                          {PICKUP_TIME_OPTIONS.map((opt) => (
+                          {pickupOptions.map((opt) => (
                             <option key={opt} value={opt}>
                               {opt}
                             </option>
@@ -459,7 +493,9 @@ export function CartDrawer() {
                       <div className="rounded-xl bg-[#3E5C45]/10 border border-[#3E5C45]/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-semibold text-[#3E5C45]">
                           <Check className="w-4 h-4" strokeWidth={2} />
-                          <span>{VALID_COUPON_CODE} aplicado (10% OFF)</span>
+                          <span>
+                            {couponCode} aplicado ({couponDiscountPercent}% OFF)
+                          </span>
                         </div>
                         <button
                           type="button"
@@ -482,7 +518,7 @@ export function CartDrawer() {
                             setCouponInput(e.target.value);
                             if (couponFeedback) setCouponFeedback(null);
                           }}
-                          placeholder="Digite ELIAS10"
+                          placeholder={`Digite ${couponCode}`}
                           className="flex-1 h-11 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E8DFD3] text-sm uppercase text-[#1B1410] placeholder:normal-case placeholder:text-[#66584F]/70 focus:outline-none focus:border-[#C26D32] focus:ring-2 focus:ring-[#C26D32]/20"
                         />
                         <button
@@ -523,7 +559,7 @@ export function CartDrawer() {
                   </div>
                   {couponApplied && (
                     <div className="flex justify-between text-[#3E5C45]">
-                      <span>Desconto ({VALID_COUPON_CODE})</span>
+                      <span>Desconto ({couponCode})</span>
                       <span className="font-semibold">-{formatBRL(discount)}</span>
                     </div>
                   )}

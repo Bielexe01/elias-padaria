@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { CATERING_SERVICES } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface CateringSectionProps {
   onOpenQuote: (eventType?: string) => void;
 }
 
 export function CateringSection({ onOpenQuote }: CateringSectionProps) {
+  const { content } = useSiteContent();
   return (
     <section
       id="encomendas"
@@ -39,7 +40,7 @@ export function CateringSection({ onOpenQuote }: CateringSectionProps) {
 
         {/* 3 Interactive Catering Cards */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CATERING_SERVICES.map((service, idx) => (
+          {content.cateringServices.map((service, idx) => (
             <motion.article
               key={service.id}
               initial={{ opacity: 0, y: 22 }}
@@ -125,7 +126,7 @@ export function CateringSection({ onOpenQuote }: CateringSectionProps) {
           <button
             type="button"
             onClick={() => onOpenQuote()}
-            className="group self-start sm:self-auto inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-[#C26D32] hover:bg-[#A45622] text-[#FFFFFF] text-[15px] font-semibold whitespace-nowrap shadow-[0_14px_30px_-10px_rgba(194,109,50,0.5)] transition-all active:scale-[0.98] cursor-pointer"
+            className="group self-start sm:self-auto inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-accent-primary hover:bg-accent-hover text-[#FFFFFF] text-[15px] font-semibold whitespace-nowrap shadow-[0_14px_30px_-10px_rgba(194,109,50,0.5)] transition-all active:scale-[0.98] cursor-pointer"
           >
             <span>Solicitar Orçamento Personalizado</span>
             <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">

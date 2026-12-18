@@ -108,11 +108,18 @@ export function buildWhatsAppOrderUrl(params: {
   address: string;
   pickupTime: string;
   couponApplied: boolean;
+  couponCode?: string;
+  couponDiscountPercent?: number;
+  whatsappNumber?: string;
   subtotal: number;
   discount: number;
   deliveryFee: number;
   total: number;
 }): string {
+  const activeCoupon = params.couponCode || VALID_COUPON_CODE;
+  const activePercent = params.couponDiscountPercent ?? 10;
+  const targetPhone = params.whatsappNumber || WHATSAPP_NUMBER;
+
   const lines: string[] = [
     'Olá, Padaria ELIAS! Gostaria de fazer o seguinte pedido:',
     '',
@@ -136,7 +143,7 @@ export function buildWhatsAppOrderUrl(params: {
     lines.push('• Entrega em domicílio');
     lines.push(`• Endereço / Bairro: ${params.address.trim()}`);
   } else {
-    lines.push('• Retirada na Padaria ELIAS (Rua dos Pinheiros, 842)');
+    lines.push('• Retirada na Padaria ELIAS');
     lines.push(`• Horário preferido: ${params.pickupTime}`);
   }
 
@@ -144,7 +151,7 @@ export function buildWhatsAppOrderUrl(params: {
   lines.push('*RESUMO FINANCEIRO*');
   lines.push(`Subtotal: ${formatBRL(params.subtotal)}`);
   if (params.couponApplied) {
-    lines.push(`Cupom ELIAS10 (-10%): -${formatBRL(params.discount)}`);
+    lines.push(`Cupom ${activeCoupon} (-${activePercent}%): -${formatBRL(params.discount)}`);
   }
   lines.push(
     `Entrega: ${params.deliveryFee === 0 ? 'Grátis' : formatBRL(params.deliveryFee)}`
@@ -152,7 +159,7 @@ export function buildWhatsAppOrderUrl(params: {
   lines.push(`*Total: ${formatBRL(params.total)}*`);
 
   const text = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+  return `https://wa.me/${targetPhone}?text=${text}`;
 }
 
 export function buildWhatsAppQuoteUrl(params: {
@@ -161,10 +168,12 @@ export function buildWhatsAppQuoteUrl(params: {
   date: string;
   guests: string;
   notes: string;
+  whatsappNumber?: string;
 }): string {
   const formattedDate = params.date
     ? params.date.split('-').reverse().join('/')
     : 'A definir';
+  const targetPhone = params.whatsappNumber || WHATSAPP_NUMBER;
 
   const lines = [
     'Olá, equipe ELIAS! Gostaria de solicitar um orçamento personalizado:',
@@ -179,10 +188,16 @@ export function buildWhatsAppQuoteUrl(params: {
     lines.push(`• Observações: ${params.notes.trim()}`);
   }
 
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return `https://wa.me/${targetPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
-export function buildWhatsAppClubUrl(planName: string, weeklyPrice: number, preferredDay: string): string {
+export function buildWhatsAppClubUrl(
+  planName: string,
+  weeklyPrice: number,
+  preferredDay: string,
+  whatsappNumber?: string
+): string {
+  const targetPhone = whatsappNumber || WHATSAPP_NUMBER;
   const message = [
     'Olá, Padaria ELIAS! Quero assinar o Clube do Pão:',
     '',
@@ -192,5 +207,5 @@ export function buildWhatsAppClubUrl(planName: string, weeklyPrice: number, pref
     'Pode me enviar os próximos passos para ativar minha assinatura?',
   ].join('\n');
 
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
 }

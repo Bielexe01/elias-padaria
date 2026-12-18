@@ -12,19 +12,26 @@ import {
   Navigation,
   Phone,
   QrCode,
+  ShieldCheck,
   Sun,
   Utensils,
   Wifi,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { BAKERY_INFO } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 import { isBakeryOpen } from '../utils/format';
 
 const AMENITY_ICONS = [Wifi, Dog, Car, Sun];
 
-export function LocationAndFooter() {
+interface LocationAndFooterProps {
+  onOpenAdmin: () => void;
+}
+
+export function LocationAndFooter({ onOpenAdmin }: LocationAndFooterProps) {
   const { pushToast } = useCart();
+  const { content, recordSubscriber } = useSiteContent();
+  const loc = content.location;
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -39,12 +46,13 @@ export function LocationAndFooter() {
       setEmailError('Digite um endereço de e-mail válido.');
       return;
     }
+    recordSubscriber(cleaned, 'Rodapé da Loja');
     setEmailError('');
     setSubscribed(true);
     setEmail('');
     pushToast({
       title: 'Inscrição confirmada!',
-      description: 'Você receberá avisos de fornadas sazonais e receitas da ELIAS.',
+      description: `Você receberá avisos de fornadas sazonais e receitas da ${loc.brandName}.`,
       variant: 'success',
     });
   };
@@ -52,6 +60,7 @@ export function LocationAndFooter() {
   return (
     <>
       {/* Section 13A: Location & Hours */}
+      {content.visibility.location && (
       <section
         id="localizacao"
         aria-labelledby="localizacao-heading"
@@ -93,10 +102,10 @@ export function LocationAndFooter() {
                   </div>
                   <div>
                     <p className="text-base font-semibold text-[#1B1410]">
-                      {BAKERY_INFO.addressLine1}
+                      {loc.addressLine1}
                     </p>
                     <p className="text-sm text-[#66584F] mt-0.5">
-                      {BAKERY_INFO.addressLine2}
+                      {loc.addressLine2}
                     </p>
                   </div>
                 </div>
@@ -104,11 +113,11 @@ export function LocationAndFooter() {
                 {/* Hours Card */}
                 <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8DFD3] p-5 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#1B1410]">
-                    <Clock className="w-4 h-4 text-[#C26D32]" strokeWidth={1.5} />
+                    <Clock className="w-4 h-4 text-accent-primary" strokeWidth={1.5} />
                     <span>Horários de Funcionamento</span>
                   </div>
                   <div className="space-y-2 text-sm tabular-nums">
-                    {BAKERY_INFO.hours.map((row) => (
+                    {loc.hours.map((row) => (
                       <div
                         key={row.days}
                         className="flex items-center justify-between gap-4 py-1.5 border-b border-[#F3ECE2] last:border-b-0"
@@ -124,8 +133,8 @@ export function LocationAndFooter() {
 
                 {/* Amenities */}
                 <div className="grid grid-cols-2 gap-2.5">
-                  {BAKERY_INFO.amenities.map((label, idx) => {
-                    const Icon = AMENITY_ICONS[idx] ?? Wifi;
+                  {loc.amenities.map((label, idx) => {
+                    const Icon = AMENITY_ICONS[idx % AMENITY_ICONS.length] ?? Wifi;
                     return (
                       <div
                         key={label}
@@ -143,10 +152,10 @@ export function LocationAndFooter() {
               </div>
 
               <a
-                href={BAKERY_INFO.googleMapsUrl}
+                href={loc.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group w-full sm:w-auto self-start inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-[#C26D32] hover:bg-[#A45622] text-[#FFFFFF] text-sm sm:text-[15px] font-semibold shadow-[0_14px_28px_-10px_rgba(194,109,50,0.48)] transition-all active:scale-[0.98]"
+                className="group w-full sm:w-auto self-start inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-accent-primary hover:bg-accent-hover text-[#FFFFFF] text-sm sm:text-[15px] font-semibold shadow-[0_14px_28px_-10px_rgba(194,109,50,0.48)] transition-all active:scale-[0.98]"
               >
                 <span>Como Chegar (Google Maps)</span>
                 <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -311,10 +320,10 @@ export function LocationAndFooter() {
                     </span>
                     <div className="leading-tight">
                       <p className="font-display text-sm font-semibold tracking-[0.12em]">
-                        ELIAS
+                        {loc.brandName}
                       </p>
                       <p className="text-[10px] text-[#FAF6F0]/75">
-                        Rua dos Pinheiros, 842
+                        {loc.addressLine1}
                       </p>
                     </div>
                   </div>
@@ -336,11 +345,11 @@ export function LocationAndFooter() {
                     </p>
                   </div>
                   <a
-                    href={BAKERY_INFO.googleMapsUrl}
+                    href={loc.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Abrir rota no Google Maps"
-                    className="w-9 h-9 rounded-full bg-[#1B1410] hover:bg-[#C26D32] text-[#FAF6F0] flex items-center justify-center shrink-0 transition-colors"
+                    className="w-9 h-9 rounded-full bg-[#1B1410] hover:bg-accent-primary text-[#FAF6F0] flex items-center justify-center shrink-0 transition-colors"
                   >
                     <ArrowUpRight className="w-4 h-4" strokeWidth={1.7} />
                   </a>
@@ -350,6 +359,7 @@ export function LocationAndFooter() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Section 13B: Monumental Espresso Footer */}
       <footer className="espresso-grain bg-[#1B1410] text-[#FAF6F0] pt-16 pb-10 border-t border-white/10">
@@ -358,23 +368,23 @@ export function LocationAndFooter() {
           <div className="pb-12 border-b border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <p className="font-display text-[clamp(4rem,13vw,9.5rem)] font-semibold leading-[0.88] tracking-[0.1em] text-[#FAF6F0] select-none">
-                ELIAS
+                {loc.brandName}
               </p>
               <p className="mt-3 text-xs sm:text-sm tracking-[0.26em] uppercase text-[#FAF6F0]/65">
-                Padaria Artesanal &amp; Café · Fermentação Natural
+                {loc.subtitle} · Fermentação Natural
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               <a
-                href={BAKERY_INFO.instagramUrl}
+                href={loc.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram da Padaria ELIAS"
-                className="min-h-[44px] px-4 rounded-full bg-white/8 hover:bg-[#C26D32] border border-white/12 text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                className="min-h-[44px] px-4 rounded-full bg-white/8 hover:bg-accent-primary border border-white/12 text-xs font-semibold inline-flex items-center gap-2 transition-colors"
               >
                 <Camera className="w-4 h-4" strokeWidth={1.5} />
-                <span>{BAKERY_INFO.instagramHandle}</span>
+                <span>{loc.instagramHandle}</span>
               </a>
             </div>
           </div>
@@ -461,18 +471,18 @@ export function LocationAndFooter() {
               </h3>
               <ul className="space-y-3 text-sm text-[#FAF6F0]/78">
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#C26D32] shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <MapPin className="w-4 h-4 text-accent-primary shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span>
-                    {BAKERY_INFO.addressLine1}, Pinheiros, São Paulo
+                    {loc.addressLine1}, {loc.addressLine2.split('·')[0]}
                   </span>
                 </li>
                 <li className="flex items-center gap-2.5 tabular-nums">
-                  <Phone className="w-4 h-4 text-[#C26D32] shrink-0" strokeWidth={1.5} />
-                  <span>{BAKERY_INFO.phoneDisplay}</span>
+                  <Phone className="w-4 h-4 text-accent-primary shrink-0" strokeWidth={1.5} />
+                  <span>{loc.phoneDisplay}</span>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#C26D32] shrink-0" strokeWidth={1.5} />
-                  <span>{BAKERY_INFO.email}</span>
+                  <Mail className="w-4 h-4 text-accent-primary shrink-0" strokeWidth={1.5} />
+                  <span>{loc.email}</span>
                 </li>
                 <li className="pt-1 text-xs text-[#FAF6F0]/60 tabular-nums">
                   Seg a Sex: 06:30 às 20:00 · Sáb: 07:00 às 19:30 · Dom: 07:30 às 18:00
@@ -566,9 +576,19 @@ export function LocationAndFooter() {
               </span>
             </div>
 
-            <p className="text-center md:text-right">
-              © 2026 ELIAS Padaria Artesanal &amp; Café. Todos os direitos reservados.
-            </p>
+            <div className="flex flex-wrap items-center justify-center md:justify-end gap-4">
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/6 hover:bg-white/14 border border-white/12 px-3 py-1.5 text-xs font-medium text-[#FAF6F0]/80 hover:text-[#FAF6F0] transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D9822B]" strokeWidth={1.5} />
+                <span>Painel Admin</span>
+              </button>
+              <p className="text-center md:text-right">
+                © 2026 {loc.brandName} {loc.subtitle}. Todos os direitos reservados.
+              </p>
+            </div>
           </div>
         </div>
       </footer>

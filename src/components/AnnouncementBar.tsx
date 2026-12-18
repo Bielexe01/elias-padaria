@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Flame, X } from 'lucide-react';
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { VALID_COUPON_CODE } from '../utils/format';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface AnnouncementBarProps {
   visible: boolean;
@@ -12,17 +12,22 @@ interface AnnouncementBarProps {
 export function AnnouncementBar({ visible, onDismiss }: AnnouncementBarProps) {
   const [copied, setCopied] = useState(false);
   const { pushToast } = useCart();
+  const { content } = useSiteContent();
+
+  const shouldRender =
+    visible && content.visibility.announcement && content.announcement.enabled;
+  const activeCoupon = content.commerce.couponCode;
 
   const handleCopyCoupon = async () => {
     try {
-      await navigator.clipboard.writeText(VALID_COUPON_CODE);
+      await navigator.clipboard.writeText(activeCoupon);
     } catch {
       // Clipboard fallback silently ignored
     }
     setCopied(true);
     pushToast({
-      title: `Cupom ${VALID_COUPON_CODE} copiado`,
-      description: 'Cole no carrinho para ganhar 10% OFF no seu 1º pedido.',
+      title: `Cupom ${activeCoupon} copiado`,
+      description: `Cole no carrinho para ganhar ${content.commerce.couponDiscountPercent}% OFF no seu pedido.`,
       variant: 'success',
     });
     window.setTimeout(() => setCopied(false), 2400);
@@ -30,7 +35,7 @@ export function AnnouncementBar({ visible, onDismiss }: AnnouncementBarProps) {
 
   return (
     <AnimatePresence initial={false}>
-      {visible && (
+      {shouldRender && (
         <motion.div
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
@@ -46,7 +51,7 @@ export function AnnouncementBar({ visible, onDismiss }: AnnouncementBarProps) {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span>Fornadas quentes de hora em hora</span>
+                <span>{content.announcement.prefixText}</span>
               </span>
               <span className="hidden sm:inline text-[#FAF6F0]/35" aria-hidden="true">
                 ·
@@ -56,17 +61,17 @@ export function AnnouncementBar({ visible, onDismiss }: AnnouncementBarProps) {
                 <button
                   type="button"
                   onClick={handleCopyCoupon}
-                  aria-label="Copiar cupom ELIAS10"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#C26D32]/25 hover:bg-[#C26D32]/40 border border-[#C26D32]/50 px-2.5 py-0.5 font-semibold text-[#FAF6F0] transition-colors cursor-pointer"
+                  aria-label={`Copiar cupom ${activeCoupon}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-accent-primary/25 hover:bg-accent-primary/40 border border-accent-primary/50 px-2.5 py-0.5 font-semibold text-[#FAF6F0] transition-colors cursor-pointer"
                 >
-                  <span>{VALID_COUPON_CODE}</span>
+                  <span>{activeCoupon}</span>
                   {copied ? (
                     <Check className="w-3 h-3 text-[#FAF6F0]" strokeWidth={1.8} />
                   ) : (
                     <Copy className="w-3 h-3 text-[#FAF6F0]/80" strokeWidth={1.5} />
                   )}
                 </button>
-                <span>e ganhe 10% OFF no 1º pedido online</span>
+                <span>{content.announcement.suffixText}</span>
               </span>
             </div>
 

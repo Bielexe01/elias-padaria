@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { PRODUCTS } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 import type { Product } from '../types/bakery';
 import { formatBRL } from '../utils/format';
 
@@ -26,6 +26,7 @@ export function ProductModal({
   onSwitchProduct,
 }: ProductModalProps) {
   const { addItem } = useCart();
+  const { content } = useSiteContent();
   const [selectedPrep, setSelectedPrep] = useState('');
   const [notes, setNotes] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -52,7 +53,7 @@ export function ProductModal({
   }, [product, onClose]);
 
   const pairedProduct = product
-    ? PRODUCTS.find((p) => p.id === product.pairingProductId)
+    ? content.products.find((p) => p.id === product.pairingProductId && p.active)
     : undefined;
 
   const handleAddToCart = () => {

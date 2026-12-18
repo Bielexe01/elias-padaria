@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Flame, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { BAKE_SCHEDULE } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 import {
   computeLiveOvenSummary,
   formatCountdown,
@@ -20,6 +20,7 @@ const AVATARS = [
 ];
 
 export function Hero({ onOpenQuote }: HeroProps) {
+  const { content } = useSiteContent();
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -30,12 +31,16 @@ export function Hero({ onOpenQuote }: HeroProps) {
   }, []);
 
   const openNow = isBakeryOpen(now);
-  const ovenSummary = computeLiveOvenSummary(BAKE_SCHEDULE, now);
+  const ovenSummary = computeLiveOvenSummary(content.bakeSchedule, now);
+  const manualActiveSlot = content.bakeSchedule.find(
+    (s) => s.manualStatus === 'baking-now'
+  );
+  const effectiveActiveSlot = manualActiveSlot ?? ovenSummary.activeSlot;
   const countdownText = formatCountdown(ovenSummary.secondsUntilNext);
 
   const liveBadgeText = openNow
-    ? ovenSummary.activeSlot
-      ? `Aberto agora · Assando fornada das ${ovenSummary.activeSlot.timeLabel}`
+    ? effectiveActiveSlot
+      ? `Aberto agora · Assando fornada das ${effectiveActiveSlot.timeLabel}`
       : `Aberto agora · Próxima fornada às ${ovenSummary.nextSlot.timeLabel}`
     : `Forno em descanso · Próxima fornada amanhã às ${ovenSummary.nextSlot.timeLabel}`;
 
@@ -72,24 +77,25 @@ export function Hero({ onOpenQuote }: HeroProps) {
 
             {/* Giant Serif Display Headline with italic descender clearance */}
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.6rem] xl:text-[4.25rem] font-semibold text-[#1B1410] leading-[1.12] tracking-[-0.02em] pb-1 max-w-[16ch]">
-              Pão de verdade, feito com{' '}
-              <em className="italic font-medium text-[#C26D32]">tempo</em>,
-              farinha e alma.
+              {content.hero.headlineBefore}{' '}
+              <em className="italic font-medium text-accent-primary">
+                {content.hero.headlineItalic}
+              </em>
+              {content.hero.headlineAfter}
             </h1>
 
             {/* Concise Sensory Subtext */}
             <p className="mt-5 text-base sm:text-lg text-[#66584F] leading-relaxed max-w-[50ch]">
-              Fermentação natural de 48 horas em câmara fria, manteiga de fazenda
-              e café especial torrado semanalmente no forno de lastro da ELIAS.
+              {content.hero.subtitle}
             </p>
 
             {/* Primary & Secondary CTAs */}
             <div className="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
               <a
                 href="#cardapio"
-                className="group inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-[#C26D32] hover:bg-[#A45622] text-[#FFFFFF] text-[15px] font-semibold whitespace-nowrap shadow-[0_14px_28px_-10px_rgba(194,109,50,0.52)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]"
+                className="group inline-flex items-center justify-between gap-4 pl-6 pr-2 py-2 min-h-[52px] rounded-full bg-accent-primary hover:bg-accent-hover text-[#FFFFFF] text-[15px] font-semibold whitespace-nowrap shadow-[0_14px_28px_-10px_rgba(194,109,50,0.52)] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]"
               >
-                <span>Explorar Cardápio</span>
+                <span>{content.hero.primaryCtaLabel}</span>
                 <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-105">
                   <ArrowUpRight className="w-4 h-4" strokeWidth={1.8} />
                 </span>
@@ -100,7 +106,7 @@ export function Hero({ onOpenQuote }: HeroProps) {
                 onClick={() => onOpenQuote('Cesta de Café da Manhã')}
                 className="inline-flex items-center justify-center px-6 min-h-[52px] rounded-full bg-[#FFFFFF] hover:bg-[#F3ECE2] text-[#1B1410] text-[15px] font-semibold whitespace-nowrap border border-[#E8DFD3] shadow-[0_4px_16px_-6px_rgba(27,20,16,0.08)] transition-all duration-300 active:scale-[0.98] cursor-pointer"
               >
-                Encomendar Cestas
+                {content.hero.secondaryCtaLabel}
               </button>
             </div>
 
@@ -119,24 +125,24 @@ export function Hero({ onOpenQuote }: HeroProps) {
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <div className="flex items-center text-[#C26D32]" aria-hidden="true">
+                  <div className="flex items-center text-accent-primary" aria-hidden="true">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
-                        className="w-3.5 h-3.5 fill-[#C26D32]"
+                        className="w-3.5 h-3.5 fill-current"
                         strokeWidth={1.5}
                       />
                     ))}
                   </div>
                   <span className="text-sm font-bold text-[#1B1410] tabular-nums">
-                    4.9
+                    {content.hero.ratingValue}
                   </span>
                   <span className="text-sm text-[#66584F] tabular-nums">
-                    (1.200+ avaliações locais)
+                    {content.hero.reviewCountLabel}
                   </span>
                 </div>
                 <span className="text-xs text-[#66584F]">
-                  Eleita padaria artesanal favorita de Pinheiros
+                  {content.hero.socialCaption}
                 </span>
               </div>
             </div>
@@ -153,7 +159,7 @@ export function Hero({ onOpenQuote }: HeroProps) {
             <div className="p-2 sm:p-2.5 rounded-[2rem] bg-[#F3ECE2] ring-1 ring-[#E8DFD3] shadow-[0_28px_64px_-18px_rgba(27,20,16,0.18)]">
               <div className="relative overflow-hidden rounded-[1.5rem] aspect-[4/5] bg-[#E8DFD3]">
                 <img
-                  src="/images/hero-bakery.jpg"
+                  src={content.hero.heroImage}
                   alt="Pão sourdough artesanal recém-assado fatiado sobre tábua de carvalho com café e manteiga de fazenda na Padaria ELIAS"
                   className="w-full h-full object-cover"
                   loading="eager"
@@ -192,7 +198,7 @@ export function Hero({ onOpenQuote }: HeroProps) {
                   <span className="text-xs text-[#66584F]">
                     {ovenSummary.isNextTomorrow ? 'Amanhã em' : 'Sai em'}
                   </span>
-                  <span className="font-mono text-base font-bold text-[#C26D32] tabular-nums tracking-tight">
+                  <span className="font-mono text-base font-bold text-accent-primary tabular-nums tracking-tight">
                     {countdownText}
                   </span>
                 </div>

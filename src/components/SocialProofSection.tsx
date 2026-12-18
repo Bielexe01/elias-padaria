@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { Camera, Heart, Star } from 'lucide-react';
-import { BAKERY_INFO, CUSTOMER_REVIEWS, INSTAGRAM_POSTS } from '../data/bakeryData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export function SocialProofSection() {
+  const { content } = useSiteContent();
   return (
     <section
       aria-labelledby="avaliacoes-heading"
@@ -30,7 +31,7 @@ export function SocialProofSection() {
         </motion.div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {CUSTOMER_REVIEWS.map((review, idx) => (
+          {content.reviews.map((review, idx) => (
             <motion.article
               key={review.id}
               initial={{ opacity: 0, y: 18 }}
@@ -92,8 +93,8 @@ export function SocialProofSection() {
             <div>
               <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#1B1410]">
                 Direto do nosso forno no{' '}
-                <span className="italic font-medium text-[#C26D32]">
-                  {BAKERY_INFO.instagramHandle}
+                <span className="italic font-medium text-accent-primary">
+                  {content.location.instagramHandle}
                 </span>
               </h3>
               <p className="mt-1.5 text-sm text-[#66584F]">
@@ -102,21 +103,21 @@ export function SocialProofSection() {
             </div>
 
             <a
-              href={BAKERY_INFO.instagramUrl}
+              href={content.location.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="self-start sm:self-auto min-h-[44px] px-5 rounded-full bg-[#F3ECE2] hover:bg-[#1B1410] text-[#1B1410] hover:text-[#FAF6F0] border border-[#E8DFD3] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               <Camera className="w-4 h-4" strokeWidth={1.5} />
-              <span>Seguir {BAKERY_INFO.instagramHandle}</span>
+              <span>Seguir {content.location.instagramHandle}</span>
             </a>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            {INSTAGRAM_POSTS.map((post) => (
+            {content.instagramPosts.map((post) => (
               <a
                 key={post.id}
-                href={BAKERY_INFO.instagramUrl}
+                href={content.location.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square rounded-2xl overflow-hidden bg-[#F3ECE2] border border-[#E8DFD3]"

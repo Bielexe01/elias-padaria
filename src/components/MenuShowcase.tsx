@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { forwardRef, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import {
   MENU_CATEGORIES,
-  PRODUCTS,
   QUICK_FILTER_TAGS,
 } from '../data/bakeryData';
 import type {
@@ -37,6 +37,12 @@ export const MenuShowcase = forwardRef<HTMLInputElement, MenuShowcaseProps>(
       incrementProductQuick,
       decrementProductQuick,
     } = useCart();
+    const { content } = useSiteContent();
+
+    const activeProducts = useMemo(
+      () => content.products.filter((p) => p.active),
+      [content.products]
+    );
 
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState<ProductCategory>('Todos');
@@ -73,7 +79,7 @@ export const MenuShowcase = forwardRef<HTMLInputElement, MenuShowcaseProps>(
     const filteredProducts = useMemo(() => {
       const q = searchQuery.trim().toLowerCase();
 
-      const list = PRODUCTS.filter((product) => {
+      const list = activeProducts.filter((product) => {
         if (activeCategory !== 'Todos' && product.category !== activeCategory) {
           return false;
         }
@@ -102,7 +108,7 @@ export const MenuShowcase = forwardRef<HTMLInputElement, MenuShowcaseProps>(
         if (sortBy === 'price-desc') return b.price - a.price;
         return a.featuredRank - b.featuredRank;
       });
-    }, [searchQuery, activeCategory, activeTags, sortBy]);
+    }, [activeProducts, searchQuery, activeCategory, activeTags, sortBy]);
 
     const getTagBadgeStyle = (tag: QuickFilterTag) => {
       switch (tag) {
@@ -424,14 +430,14 @@ export const MenuShowcase = forwardRef<HTMLInputElement, MenuShowcaseProps>(
                               type="button"
                               onClick={() => incrementProductQuick(product)}
                               aria-label={`Adicionar ${product.name} ao carrinho`}
-                              className="min-h-[44px] px-4 rounded-full bg-[#1B1410] hover:bg-[#C26D32] text-[#FAF6F0] text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-[0.97] cursor-pointer"
+                              className="min-h-[44px] px-4 rounded-full bg-[#1B1410] hover:bg-accent-primary text-[#FAF6F0] text-sm font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-[0.97] cursor-pointer"
                             >
                               <Plus className="w-4 h-4" strokeWidth={1.8} />
                               <span>Adicionar</span>
                             </button>
                           ) : (
                             <div
-                              className="min-h-[44px] px-1.5 rounded-full bg-[#C26D32] text-[#FFFFFF] inline-flex items-center gap-2 shadow-[0_8px_18px_-6px_rgba(194,109,50,0.5)]"
+                              className="min-h-[44px] px-1.5 rounded-full bg-accent-primary text-[#FFFFFF] inline-flex items-center gap-2 shadow-[0_8px_18px_-6px_rgba(194,109,50,0.5)]"
                               role="group"
                               aria-label={`Quantidade de ${product.name} no carrinho`}
                             >

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AdminGate } from './admin/AdminGate';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { BakeSchedule } from './components/BakeSchedule';
 import { BentoSection } from './components/BentoSection';
@@ -18,9 +19,17 @@ import { SocialProofSection } from './components/SocialProofSection';
 import { StorySection } from './components/StorySection';
 import { ToastContainer } from './components/ToastContainer';
 import { CartProvider } from './context/CartContext';
+import { SiteContentProvider, useSiteContent } from './context/SiteContentContext';
 import type { Product } from './types/bakery';
 
-function BakeryPage() {
+function isAdminLocation(): boolean {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const hash = window.location.hash;
+  return path === '/admin' || hash === '#/admin' || hash.startsWith('#/admin/');
+}
+
+function BakeryStorefront({ onOpenAdmin }: { onOpenAdmin: () => void }) {
+  const { content } = useSiteContent();
   const [showAnnouncement, setShowAnnouncement] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [quoteModalState, setQuoteModalState] = useState<{
@@ -68,40 +77,44 @@ function BakeryPage() {
         <Hero onOpenQuote={handleOpenQuote} />
 
         {/* 4. Artisanal Marquee */}
-        <MarqueeStrip />
+        {content.visibility.marquee && <MarqueeStrip />}
 
         {/* 5. Bento Grid ("O Jeito ELIAS") */}
-        <BentoSection />
+        {content.visibility.bento && <BentoSection />}
 
         {/* 6. Live Bake Schedule */}
-        <BakeSchedule />
+        {content.visibility.bakeSchedule && <BakeSchedule />}
 
         {/* 7. Complete Interactive Menu */}
-        <MenuShowcase
-          ref={searchInputRef}
-          onSelectProduct={(product) => setSelectedProduct(product)}
-        />
+        {content.visibility.menu && (
+          <MenuShowcase
+            ref={searchInputRef}
+            onSelectProduct={(product) => setSelectedProduct(product)}
+          />
+        )}
 
         {/* 8. Editorial Story */}
-        <StorySection />
+        {content.visibility.story && <StorySection />}
 
         {/* 9. Bread Club Subscription */}
-        <BreadClub />
+        {content.visibility.breadClub && <BreadClub />}
 
         {/* 10. Catering, Gift Baskets & Corporate Events */}
-        <CateringSection onOpenQuote={handleOpenQuote} />
+        {content.visibility.catering && (
+          <CateringSection onOpenQuote={handleOpenQuote} />
+        )}
 
         {/* 11. Customer Reviews & Instagram @padariaelias */}
-        <SocialProofSection />
+        {content.visibility.socialProof && <SocialProofSection />}
 
         {/* 12. FAQ Accordion */}
-        <FaqSection />
+        {content.visibility.faq && <FaqSection />}
 
         {/* 13. Location, Hours & Full Footer */}
-        <LocationAndFooter />
+        <LocationAndFooter onOpenAdmin={onOpenAdmin} />
       </main>
 
-      {/* Modals, Cart Drawer, Floating Utilities & Toasts */}
+      {/* Modals, Cart Drawer, Floating Utilities */}
       <ProductModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
@@ -116,15 +129,49 @@ function BakeryPage() {
 
       <CartDrawer />
       <FloatingActions />
-      <ToastContainer />
     </div>
+  );
+}
+
+function AppRouter() {
+  const [inAdmin, setInAdmin] = useState<boolean>(() => isAdminLocation());
+
+  useEffect(() => {
+    const sync = () => setInAdmin(isAdminLocation());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
+
+  const navigateTo = useCallback((target: '/' | '/admin') => {
+    if (window.location.pathname !== target) {
+      window.history.pushState({}, '', target);
+    }
+    setInAdmin(target === '/admin');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  return (
+    <>
+      {inAdmin ? (
+        <AdminGate onBackToStore={() => navigateTo('/')} />
+      ) : (
+        <BakeryStorefront onOpenAdmin={() => navigateTo('/admin')} />
+      )}
+      <ToastContainer />
+    </>
   );
 }
 
 export default function App() {
   return (
-    <CartProvider>
-      <BakeryPage />
-    </CartProvider>
+    <SiteContentProvider>
+      <CartProvider>
+        <AppRouter />
+      </CartProvider>
+    </SiteContentProvider>
   );
 }
